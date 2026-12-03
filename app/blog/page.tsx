@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import BlogCard from "@/components/BlogCard";
-import { getBlogCategories, getPublishedPosts } from "@/lib/blog-data";
+import BlogExplorer from "@/components/BlogExplorer";
+import { getAllPublishedPosts, getBlogCategories } from "@/lib/blog-data";
 import "./blog.css";
 
 export const revalidate = 60;
@@ -14,32 +14,10 @@ export const metadata: Metadata = {
   },
 };
 
-function pageHref(page: number, categorySlug?: string) {
-  const params = new URLSearchParams();
-  if (categorySlug) {
-    params.set("category", categorySlug);
-  }
-  if (page > 1) {
-    params.set("page", String(page));
-  }
-  const query = params.toString();
-  return `/blog/${query ? `?${query}` : ""}`;
-}
-
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; page?: string }>;
-}) {
-  const query = await searchParams;
-  const categorySlug = query.category || "";
-  const requestedPage = Number.parseInt(query.page || "1", 10);
-  const [categories, result] = await Promise.all([
+export default async function BlogPage() {
+  const [categories, posts] = await Promise.all([
     getBlogCategories(),
-    getPublishedPosts({
-      categorySlug: categorySlug || undefined,
-      page: Number.isFinite(requestedPage) ? requestedPage : 1,
-    }),
+    getAllPublishedPosts(),
   ]);
 
   return (
@@ -53,54 +31,7 @@ export default async function BlogPage({
           </p>
         </div>
 
-        <div className="blog-filter-bar">
-          <a href="/blog/" className={`blog-filter ${!categorySlug ? "blog-filter-active" : ""}`}>
-            All posts
-          </a>
-          {categories.map((category) => (
-            <a
-              key={category.id}
-              href={`/blog/?category=${encodeURIComponent(category.slug)}`}
-              className={`blog-filter ${categorySlug === category.slug ? "blog-filter-active" : ""}`}
-            >
-              {category.name}
-            </a>
-          ))}
-        </div>
-
-        {result.posts.length === 0 ? (
-          <div className="blog-empty">No published posts yet.</div>
-        ) : (
-          <div className="blog-grid">
-            {result.posts.map((post) => (
-              <BlogCard key={post.id} post={post} />
-            ))}
-          </div>
-        )}
-
-        {result.pages > 1 ? (
-          <nav className="blog-pagination" aria-label="Blog pagination">
-            {result.page > 1 ? (
-              <a href={pageHref(result.page - 1, categorySlug)} className="blog-page-link">
-                Previous
-              </a>
-            ) : null}
-            {Array.from({ length: result.pages }, (_, index) => index + 1).map((page) => (
-              <a
-                key={page}
-                href={pageHref(page, categorySlug)}
-                className={`blog-page-link ${page === result.page ? "blog-page-link-active" : ""}`}
-              >
-                {page}
-              </a>
-            ))}
-            {result.page < result.pages ? (
-              <a href={pageHref(result.page + 1, categorySlug)} className="blog-page-link">
-                Next
-              </a>
-            ) : null}
-          </nav>
-        ) : null}
+        <BlogExplorer posts={posts} categories={categories} />
       </div>
     </div>
   );

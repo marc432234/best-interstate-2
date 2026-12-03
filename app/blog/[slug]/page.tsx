@@ -5,6 +5,7 @@ import OptimizedImage from "@/components/OptimizedImage";
 import { IMAGE_SIZES } from "@/lib/image-sizes";
 import { DEFAULT_OG_IMAGE } from "@/lib/page-hero";
 import {
+  getAllPublishedPosts,
   getBlogCategories,
   getPublishedPostBySlug,
   getRelatedPosts,
@@ -20,6 +21,11 @@ const SITE_URL = "https://bestinterstatemovingandstorage.com";
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateStaticParams() {
+  const posts = await getAllPublishedPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

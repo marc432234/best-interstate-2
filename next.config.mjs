@@ -1,14 +1,22 @@
 /** @type {import('next').NextConfig} */
+const isStaticExport = process.env.STATIC_EXPORT === "1";
+
 const nextConfig = {
   poweredByHeader: false,
   compress: true,
   trailingSlash: true,
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "6mb",
-    },
-  },
+  ...(isStaticExport ? { output: "export" } : {}),
+  experimental: isStaticExport
+    ? {}
+    : {
+        serverActions: {
+          bodySizeLimit: "6mb",
+        },
+      },
   async headers() {
+    if (isStaticExport) {
+      return [];
+    }
     return [
       {
         source: "/assets/:path*",
@@ -32,6 +40,7 @@ const nextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    ...(isStaticExport ? { unoptimized: true } : {}),
     remotePatterns: [
       {
         protocol: "https",

@@ -44,6 +44,29 @@ export async function getPublishedPosts(options?: {
   };
 }
 
+export async function getAllPublishedPosts(): Promise<BlogPost[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select(postSelect)
+    .eq("status", "published")
+    .not("published_at", "is", null)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .returns<BlogPost[]>();
+
+  if (error) {
+    console.error(`[blog] ${error.message}`);
+    return [];
+  }
+
+  return (data || []).filter(isPublished);
+}
+
 export async function getPublishedPostBySlug(slug: string): Promise<BlogPost | null> {
   const supabase = getSupabaseClient();
   if (!supabase) {
