@@ -13,26 +13,8 @@ type OptimizedImageProps = {
 };
 
 function canOptimize(src: string) {
-  if (src.startsWith("/")) return true;
-
-  try {
-    const { hostname, protocol, pathname } = new URL(src);
-    if (protocol !== "https:") return false;
-
-    if (
-      hostname === "bestinterstatemovingandstorage.com" ||
-      hostname === "www.bestinterstatemovingandstorage.com"
-    ) {
-      return true;
-    }
-
-    return (
-      hostname.endsWith(".supabase.co") &&
-      pathname.startsWith("/storage/v1/object/public/")
-    );
-  } catch {
-    return false;
-  }
+  if (!src.startsWith("/") || src.startsWith("//")) return false;
+  return true;
 }
 
 export default function OptimizedImage({
